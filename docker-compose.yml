@@ -1,0 +1,236 @@
+services:
+  # ==========================================
+  # ✅ MySQL (BD - catalog/inventario/clientes/ventas)
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-microservices
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: abcd
+      # Puedes dejarlo o quitarlo. No estorba.
+      MYSQL_DATABASE: catalog_db
+    ports:
+      - "3309:3306"   # opcional
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/mysql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+
+  # ==========================================
+  # ✅ POSTGRESQL (Security DB - usuarios/roles)
+  # ==========================================
+  postgres-security:
+    image: postgres:16
+    container_name: postgres-security
+    restart: always
+    environment:
+      POSTGRES_DB: security_db
+      POSTGRES_USER: security_user
+      POSTGRES_PASSWORD: security_pass
+    ports:
+      - "5432:5432"   # opcional: para conectarte desde tu PC (DBeaver / pgAdmin)
+    volumes:
+      - postgres_security_data:/var/lib/postgresql/data
+      - ./db/postgres:/docker-entrypoint-initdb.d:ro
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U security_user -d security_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # =================================
+  # ✅ USER-SERVICE (Usuarios/Roles)
+  # =================================
+  user-service:
+    build: ./security/user-service
+    container_name: user-service
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://postgres-security:5432/security_db
+      DB_USERNAME: security_user
+      DB_PASSWORD: security_pass
+      INTERNAL_USER: internal
+      INTERNAL_PASS: internal123
+    depends_on:
+      postgres-security:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8095/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    # ✅ SIN ports por defecto (seguridad): no se expone a tu host.
+    # Si quieres probar desde tu PC temporalmente, descomenta:
+    # ports:
+    #   - "8095:8095"
+    
+  # ==========================================
+  # ✅ OAUTH-SERVER (Authorization Server)
+  # ==========================================
+  oauth-server:
+    build: ./security/oauth-server
+    container_name: oauth-server
+    restart: always
+    environment:
+      SERVER_PORT: 9000
+
+      # OAuth -> User-service (dentro de Docker)
+      USER_SERVICE_BASE_URL: http://user-service:8095
+      USER_SERVICE_INTERNAL_USER: internal
+      USER_SERVICE_INTERNAL_PASS: internal123
+
+    ports:
+      - "9000:9000"
+    depends_on:
+      user-service:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ==========================================
+  # ✅ CATALOG-SERVICE
+  # ==========================================
+  catalog-service:
+    build: ./backend/catalog-service
+    container_name: catalog-service
+    restart: always
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/catalog_db
+      DB_USERNAME: appuser
+      DB_PASSWORD: abcd
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    # ✅ SIN ports: no se expone a tu host
+
+  # ==========================================
+  # ✅ INVENTORY-SERVICE
+  # ==========================================
+  inventory-service:
+    build: ./backend/inventory-service
+    container_name: inventory-service
+    restart: always
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/inventory_db
+      DB_USERNAME: appuser
+      DB_PASSWORD: abcd
+      CATALOG_BASE_URL: http://catalog-service:8091
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    # ✅ SIN ports
+
+  # ==========================================
+  # ✅ CUSTOMER-SERVICE
+  # ==========================================
+  customer-service:
+    build: ./backend/customer-service
+    container_name: customer-service
+    restart: always
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/customer_db
+      DB_USERNAME: appuser
+      DB_PASSWORD: abcd
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    # ✅ SIN ports
+
+  # ==========================================
+  # ✅ SALES-SERVICE
+  # ==========================================
+  sales-service:
+    build: ./backend/sales-service
+    container_name: sales-service
+    restart: always
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/sales_db
+      DB_USERNAME: appuser
+      DB_PASSWORD: abcd
+      CATALOG_BASE_URL: http://catalog-service:8091
+      INVENTORY_BASE_URL: http://inventory-service:8092
+      CUSTOMER_BASE_URL: http://customer-service:8093
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    # ✅ SIN ports
+
+  # ==========================================
+  # ✅ GATEWAY
+  # ==========================================
+  gateway:
+    build: ./gateway
+    container_name: api-gateway
+    restart: always
+    environment:
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+    ports:
+      - "8080:8080"   # ✅ ÚNICA entrada al backend
+    depends_on:
+      - oauth-server
+      - user-service    # Usado para OAuth/JWT
+      - catalog-service
+      - inventory-service
+      - customer-service
+      - sales-service
+
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ FRONTEND
+  # ==========================================
+  frontend:
+    build: ./frontend
+    container_name: pharmacy-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: backend_mysql_data
+
+  # ✅ Volumen persistente para Postgres (Security DB)
+  postgres_security_data:
+    name: postgres_security_data

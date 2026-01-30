@@ -1,0 +1,14 @@
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\clientes\MedicamentoClienteRest.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\controllers\InventarioController.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\controllers\SucursalController.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\exceptions\GlobalValidationHandler.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\modelentities\dto\Inventario.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\modelentities\dto\MedicamentoDTO.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\modelentities\dto\Sucursal.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\repositories\InventarioRepository.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\repositories\SucursalRepository.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\services\InventarioService.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\services\InventarioServiceImpl.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\services\SucursalService.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\services\SucursalServiceImpl.java
+C:\Users\H300\Documents\salvar distri\pharmacy-system\pharmacy-system\backend\inventory-service\src\main\java\ec\edu\espe\sucursales\SucursalesApplication.java

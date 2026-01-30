@@ -1,0 +1,15 @@
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\controllers\ClienteController.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\controllers\PrescripcionController.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\CustomerServiceApplication.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\exceptions\ApiError.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\exceptions\ConflictException.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\exceptions\GlobalExceptionHandler.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\exceptions\ResourceNotFoundException.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\modelentities\Cliente.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\modelentities\Prescripcion.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\repositories\ClienteRepository.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\repositories\PrescripcionRepository.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\services\ClienteService.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\services\ClienteServiceImpl.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\services\PrescripcionService.java
+C:\distriProy\pharmacy-system\backend\customer-service\src\main\java\ec\edu\espe\clientes\services\PrescripcionServiceImpl.java

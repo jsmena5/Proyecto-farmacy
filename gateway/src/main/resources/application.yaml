@@ -1,0 +1,94 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: api-gateway
+
+  main:
+    web-application-type: reactive
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # ✅ Cloud/Docker-friendly: configurable por env
+          jwk-set-uri: ${OAUTH_JWKS_URI:http://oauth-server:9000/oauth2/jwks}
+
+  cloud:
+    gateway:
+      # =========================
+      # TIMEOUTS (robustez real)
+      # =========================
+      httpclient:
+        connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:3000}
+        response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:10s}
+
+      # Preserva headers al estar detrás de reverse proxies (Nginx/LB)
+      forwarded:
+        enabled: true
+
+      # (Opcional recomendado) Headers que suelen ayudar en infra real
+      default-filters:
+        # Asegura que el upstream reciba host y proto correctos cuando hay proxy/LB
+        - PreserveHostHeader
+
+      routes:
+        # =========================
+        # CATALOG-SERVICE
+        # /api/medicamentos/**
+        # =========================
+        - id: catalog-service
+          # ✅ Cloud: setea CATALOG_SERVICE_URL=https://catalog-xxxxx.a.run.app
+          # ✅ Docker/local: fallback a service name + port
+          uri: ${CATALOG_SERVICE_URL:http://catalog-service:8091}
+          predicates:
+            - Path=/api/medicamentos/**
+
+        # =========================
+        # INVENTORY-SERVICE
+        # /api/sucursales/**
+        # /api/inventarios/**
+        # =========================
+        - id: inventory-service
+          uri: ${INVENTORY_SERVICE_URL:http://inventory-service:8092}
+          predicates:
+            - Path=/api/sucursales/**,/api/inventarios/**
+
+        # =========================
+        # CUSTOMER-SERVICE
+        # /api/clientes/**
+        # /api/prescripciones/**
+        # =========================
+        - id: customer-service
+          uri: ${CUSTOMER_SERVICE_URL:http://customer-service:8093}
+          predicates:
+            - Path=/api/clientes/**,/api/prescripciones/**
+
+        # =========================
+        # SALES-SERVICE
+        # /api/ventas/**
+        # =========================
+        - id: sales-service
+          uri: ${SALES_SERVICE_URL:http://sales-service:8094}
+          predicates:
+            - Path=/api/ventas/**
+
+# =========================
+# ACTUATOR (observabilidad)
+# =========================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+  endpoint:
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    reactor.netty.http.client: INFO

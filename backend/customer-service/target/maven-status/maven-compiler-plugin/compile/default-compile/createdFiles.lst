@@ -1,0 +1,15 @@
+ec\edu\espe\clientes\exceptions\ResourceNotFoundException.class
+ec\edu\espe\clientes\exceptions\ApiError.class
+ec\edu\espe\clientes\controllers\PrescripcionController.class
+ec\edu\espe\clientes\exceptions\ConflictException.class
+ec\edu\espe\clientes\modelentities\Cliente.class
+ec\edu\espe\clientes\services\ClienteServiceImpl.class
+ec\edu\espe\clientes\exceptions\GlobalExceptionHandler.class
+ec\edu\espe\clientes\repositories\PrescripcionRepository.class
+ec\edu\espe\clientes\services\PrescripcionServiceImpl.class
+ec\edu\espe\clientes\repositories\ClienteRepository.class
+ec\edu\espe\clientes\CustomerServiceApplication.class
+ec\edu\espe\clientes\services\PrescripcionService.class
+ec\edu\espe\clientes\modelentities\Prescripcion.class
+ec\edu\espe\clientes\controllers\ClienteController.class
+ec\edu\espe\clientes\services\ClienteService.class

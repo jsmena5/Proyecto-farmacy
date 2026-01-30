@@ -1,0 +1,189 @@
+{
+  "info": {
+    "_postman_id": "44ca3a71-3d32-48b5-bae6-8eefc59d896d",
+    "name": "customer-service - Pharmacy System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar clientes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "clientes"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar cliente por id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/clientes/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "clientes",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Crear cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "clientes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identificacion\": \"0102030405\",\n  \"nombres\": \"Juan\",\n  \"apellidos\": \"Pérez\",\n  \"telefono\": \"0999999999\",\n  \"email\": \"juan.perez@mail.com\",\n  \"activo\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Actualizar cliente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/clientes/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "clientes",
+            "1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identificacion\": \"0102030405\",\n  \"nombres\": \"Juan Carlos\",\n  \"apellidos\": \"Pérez\",\n  \"telefono\": \"0999999999\",\n  \"email\": \"juan.perez@mail.com\",\n  \"activo\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Eliminar cliente",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/clientes/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "clientes",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Crear prescripción (clienteId=1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/prescripciones?clienteId=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "prescripciones?clienteId=1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"medico\": \"Dra. María López\",\n  \"diagnostico\": \"Infección respiratoria leve\",\n  \"indicaciones\": \"Tomar cada 8 horas por 5 días\",\n  \"fechaEmision\": \"2025-12-17\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar prescripciones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/prescripciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "prescripciones"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar prescripciones por cliente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8093/api/prescripciones?clienteId=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8093",
+            "api",
+            "prescripciones?clienteId=1"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost"
+    }
+  ]
+}

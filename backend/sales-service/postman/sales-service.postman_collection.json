@@ -1,0 +1,115 @@
+{
+  "info": {
+    "_postman_id": "c6fe5476-4a20-4705-814f-54ed45d274a6",
+    "name": "sales-service - Pharmacy System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Crear venta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}:8094/api/ventas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8094",
+            "api",
+            "ventas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sucursalId\": 1,\n  \"clienteId\": 1,\n  \"items\": [\n    {\n      \"medicamentoId\": 1,\n      \"cantidad\": 1\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar ventas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8094/api/ventas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8094",
+            "api",
+            "ventas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar ventas por sucursal",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8094/api/ventas?sucursalId=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8094",
+            "api",
+            "ventas?sucursalId=1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar ventas por rango",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8094/api/ventas?from=2025-12-01&to=2025-12-31",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8094",
+            "api",
+            "ventas?from=2025-12-01&to=2025-12-31"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buscar venta por id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}:8094/api/ventas/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ":8094",
+            "api",
+            "ventas",
+            "1"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost"
+    }
+  ]
+}
