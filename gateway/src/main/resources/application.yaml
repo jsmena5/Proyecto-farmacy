@@ -36,6 +36,16 @@ spring:
 
       routes:
         # =========================
+        # USER-SERVICE (8095)
+        # /api/admin/**
+        # /api/roles/**
+        # =========================
+        - id: user-service
+          uri: ${USER_SERVICE_URL:http://user-service:8095}
+          predicates:
+            - Path=/api/admin/**
+
+        # =========================
         # CATALOG-SERVICE
         # /api/medicamentos/**
         # =========================

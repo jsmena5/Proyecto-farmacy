@@ -31,7 +31,7 @@ app:
     base-url: ${CATALOG_BASE_URL:http://catalog-service:8091}
   inventory:
     base-url: ${INVENTORY_BASE_URL:http://inventory-service:8092}
-    adjust-enabled: ${INVENTORY_ADJUST_ENABLED:false}
+    adjust-enabled: ${INVENTORY_ADJUST_ENABLED:true}
   customer:
     base-url: ${CUSTOMER_BASE_URL:http://customer-service:8093}
 

@@ -38,13 +38,15 @@ public class InventoryClient {
             return;
         }
         String url = props.getInventory().getBaseUrl() + "/api/inventarios/" + inventarioId;
+
         try {
-            // payload mínimo compatible con un PUT típico
             var payload = new java.util.HashMap<String, Object>();
             payload.put("stock", nuevoStock);
             restTemplate.put(url, payload);
-        } catch (Exception ignored) {
-            // best-effort: no rompas la venta si el ajuste falla
+        } catch (HttpClientErrorException e) {
+            throw new BadGatewayException("Error ajustando stock en inventory-service: " + e.getStatusCode());
+        } catch (Exception e) {
+            throw new BadGatewayException("No se pudo ajustar stock en inventory-service: " + e.getMessage());
         }
     }
 }

@@ -36,7 +36,7 @@ export default function Login() {
         <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 24, fontWeight: 800 }}>Pharmacy Manager</div>
           <div style={{ opacity: 0.75, marginTop: 6 }}>
-            Inicia sesión para acceder al sistema (OAuth2 + PKCE).
+            Inicia sesión para acceder al sistema de farmacias.
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export default function Login() {
         >
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Acceso seguro</div>
           <div style={{ fontSize: 14, opacity: 0.8, lineHeight: 1.4 }}>
-            Te redirigiremos al servidor de autenticación. Al finalizar, regresarás aquí con tu sesión activa.
+            Te redirigiremos al servidor de autenticación. Al finalizar, cerrarás sesión y regresarás aquí con tu sesión inactiva.
           </div>
         </div>
 
@@ -74,7 +74,7 @@ export default function Login() {
         </button>
 
         <div style={{ marginTop: 12, fontSize: 12, opacity: 0.7 }}>
-          * En este entorno se usa un usuario de prueba (ej: <b>admin</b>).
+          * En este entorno se usan diferentes usuarios de prueba (ej: <b>leninb/admin123</b>).
         </div>
       </div>
     </div>

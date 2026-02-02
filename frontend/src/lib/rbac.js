@@ -172,6 +172,9 @@ export function can(permissionKey) {
     if (key === "SALES_READ") return !!perms.sales.read;
     if (key === "SALES_WRITE") return !!perms.sales.create;
 
+    // Admin Users
+    if (key === "ADMIN_USERS") return !!perms.isAdmin;
+
     // Si llega un permiso no mapeado, por defecto DENEGAR.
     return false;
   } catch {

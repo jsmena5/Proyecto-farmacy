@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -33,10 +32,33 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                 .requestMatchers("/actuator/**").authenticated()
 
-                // Preflight CORS (si aplica)
+                // Preflight CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // TODO API requiere JWT
+                // =========================
+                // INVENTARIOS - reglas por método
+                // =========================
+
+                // Lectura: ADMIN / PHARMACIST / SELLER / VIEWER
+                .requestMatchers(HttpMethod.GET, "/api/inventarios/**")
+                .hasAnyRole("ADMIN", "PHARMACIST", "SELLER", "VIEWER")
+
+                // Crear inventario (normalmente NO lo hace un seller)
+                .requestMatchers(HttpMethod.POST, "/api/inventarios/**")
+                .hasAnyRole("ADMIN", "PHARMACIST")
+
+                // Actualizar inventario:
+                // ✅ incluir SELLER porque ventas (POS) descuenta stock vía PUT/PATCH
+                .requestMatchers(HttpMethod.PUT, "/api/inventarios/**")
+                .hasAnyRole("ADMIN", "PHARMACIST", "SELLER")
+                .requestMatchers(HttpMethod.PATCH, "/api/inventarios/**")
+                .hasAnyRole("ADMIN", "PHARMACIST", "SELLER")
+
+                // Eliminar inventario: solo ADMIN
+                .requestMatchers(HttpMethod.DELETE, "/api/inventarios/**")
+                .hasRole("ADMIN")
+
+                // Cualquier otro endpoint /api requiere auth
                 .requestMatchers("/api/**").authenticated()
 
                 // Cualquier otra cosa, cerrada
@@ -50,28 +72,18 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Convierte claims del JWT en authorities de Spring:
-     * - scopes => SCOPE_xxx (por defecto de Spring)
-     * - roles  => ROLE_ADMIN, ROLE_PHARMACIST, etc.
-     *
-     * Espera roles en claim "roles" como lista: ["ADMIN","VIEWER"] (como tu user-service ya devuelve).
-     */
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-        // 1) Scopes estándar (scope / scp) => SCOPE_*
         JwtGrantedAuthoritiesConverter scopesConverter = new JwtGrantedAuthoritiesConverter();
-        // (default ya es SCOPE_, lo dejamos explícito por claridad)
         scopesConverter.setAuthorityPrefix("SCOPE_");
 
-        // 2) JWT auth converter final
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter((Jwt jwt) -> {
 
             Set<GrantedAuthority> out = new HashSet<>();
 
-            // scopes -> authorities
+            // scopes
             Collection<GrantedAuthority> scopeAuth = scopesConverter.convert(jwt);
             if (scopeAuth != null) out.addAll(scopeAuth);
 
@@ -84,7 +96,6 @@ public class SecurityConfig {
                     if (r != null) roles.add(String.valueOf(r));
                 }
             } else if (rolesClaim instanceof String s) {
-                // soporte por si llega "ADMIN,VIEWER"
                 roles.addAll(Arrays.stream(s.split(",")).map(String::trim).toList());
             }
 
@@ -95,11 +106,11 @@ public class SecurityConfig {
                             .filter(r -> !r.isBlank())
                             .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
                             .map(SimpleGrantedAuthority::new)
-                            .map(a -> (GrantedAuthority) a) // ✅ AQUÍ está el fix de tu error
+                            .map(a -> (GrantedAuthority) a)
                             .collect(Collectors.toSet())
             );
 
-            return out; // ✅ retorna Collection<GrantedAuthority>
+            return out;
         });
 
         return converter;

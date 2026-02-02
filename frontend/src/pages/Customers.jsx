@@ -26,7 +26,7 @@ const prescriptionSchema = z.object({
   medico: z.string().min(3).max(120),
   diagnostico: z.string().min(5).max(255),
   indicaciones: z.string().min(5).max(500),
-  fechaEmision: z.string().min(8),
+  fechaEmision: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formato YYYY-MM-DD"),
 });
 
 export default function Customers() {
@@ -327,7 +327,7 @@ export default function Customers() {
           <Input label="Médico" {...prescriptionForm.register("medico")} error={prescriptionForm.formState.errors.medico?.message} />
           <Input label="Diagnóstico" {...prescriptionForm.register("diagnostico")} error={prescriptionForm.formState.errors.diagnostico?.message} />
           <Input label="Indicaciones" {...prescriptionForm.register("indicaciones")} error={prescriptionForm.formState.errors.indicaciones?.message} />
-          <Input label="Fecha de emisión (YYYY-MM-DD)" placeholder="2025-12-22" {...prescriptionForm.register("fechaEmision")} error={prescriptionForm.formState.errors.fechaEmision?.message} />
+          <Input label="Fecha de emisión" type="date" placeholder="2025-12-22" {...prescriptionForm.register("fechaEmision")} error={prescriptionForm.formState.errors.fechaEmision?.message} />
 
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOpenPrescription(false)}>Cancelar</Button>

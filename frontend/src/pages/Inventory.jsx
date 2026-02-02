@@ -227,7 +227,7 @@ export default function Inventory() {
             : "bg-slate-50 text-slate-900 ring-1 ring-slate-100";
 
         return (
-          <span className={`inline-flex rounded-lg px-2 py-1 font-extrabold ${klass}`}>
+          <span className={`inline-flex rounded-lg px-2 py-1 font-semibold ${klass}`}>
             {r.stock}
           </span>
         );

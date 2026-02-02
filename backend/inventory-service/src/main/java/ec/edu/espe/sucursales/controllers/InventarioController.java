@@ -11,7 +11,6 @@ import ec.edu.espe.sucursales.services.InventarioService;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/inventarios")
@@ -43,7 +42,7 @@ public class InventarioController {
 
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                    .body("Error: medicamento no encontrado o servicio no disponible");
+                    .body("Error consultando catálogo: " + e.getMessage());
         }
 
         Inventario nuevo = service.crear(inventario);
@@ -54,5 +53,32 @@ public class InventarioController {
     @GetMapping
     public ResponseEntity<List<Inventario>> listar() {
         return ResponseEntity.ok(service.buscarTodos());
+    }
+
+    // ✅ NUEVO: buscar inventario por id
+    @GetMapping("/{id}")
+    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+        return service.buscarPorId(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(404).body("Inventario no encontrado con id: " + id));
+    }
+
+    // ✅ NUEVO: actualizar stock (y stockMinimo si viene)
+    // Payload mínimo esperado:
+    // { "stock": 10 }  o  { "stock": 10, "stockMinimo": 5 }
+    @PutMapping("/{id}")
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody Inventario payload) {
+
+        // Validación mínima
+        if (payload.getStock() != null && payload.getStock() < 0) {
+            return ResponseEntity.badRequest().body("El stock no puede ser negativo");
+        }
+        if (payload.getStockMinimo() != null && payload.getStockMinimo() < 0) {
+            return ResponseEntity.badRequest().body("El stockMinimo no puede ser negativo");
+        }
+
+        return service.actualizar(id, payload)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(404).body("Inventario no encontrado con id: " + id));
     }
 }

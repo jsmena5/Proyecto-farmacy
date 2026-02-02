@@ -4,6 +4,7 @@ import Catalog from "./pages/Catalog";
 import Inventory from "./pages/Inventory";
 import Customers from "./pages/Customers";
 import Sales from "./pages/Sales";
+import AdminUsers from "./pages/AdminUsers"; // ✅ NUEVO
 
 import Login from "./pages/Login";
 import LoginCallback from "./pages/LoginCallback";
@@ -38,6 +39,7 @@ export default function App() {
           </RequireAuth>
         }
       />
+
       <Route
         path="/catalog"
         element={
@@ -67,6 +69,16 @@ export default function App() {
         element={
           <RequireAuth>
             <Sales />
+          </RequireAuth>
+        }
+      />
+
+      {/* ✅ Admin */}
+      <Route
+        path="/admin/users"
+        element={
+          <RequireAuth>
+            <AdminUsers />
           </RequireAuth>
         }
       />

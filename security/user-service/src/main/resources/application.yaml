@@ -8,9 +8,10 @@ spring:
 
   # DB (por env en docker-compose o profile local)
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    # ✅ Defaults seguros para ejecución local si no hay env vars.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/security_db}
+    username: ${DB_USERNAME:security_user}
+    password: ${DB_PASSWORD:security_pass}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -26,6 +27,13 @@ spring:
   sql:
     init:
       mode: never
+
+  # ✅ NUEVO: user-service también valida JWT (solo para /api/admin/**)
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${OAUTH_JWKS_URI:http://oauth-server:9000/oauth2/jwks}
 
 # =========================
 # ✅ Internal Basic Auth (para /internal/** y /actuator/**)
@@ -78,6 +86,7 @@ spring:
     activate:
       on-profile: docker
   datasource:
+    # ✅ Nombre de servicio en docker-compose: postgres-security
     url: jdbc:postgresql://postgres-security:5432/security_db
     username: security_user
     password: security_pass

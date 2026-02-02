@@ -40,8 +40,18 @@ public class InventarioServiceImpl implements InventarioService {
     @Transactional
     public Optional<Inventario> actualizar(Long id, Inventario inventario) {
         return repository.findById(id).map(existente -> {
-            existente.setStock(inventario.getStock());
-            existente.setStockMinimo(inventario.getStockMinimo());
+
+            // ✅ Actualización parcial (patch-like):
+            // Solo actualizamos campos que vienen en el payload.
+            if (inventario.getStock() != null) {
+                existente.setStock(inventario.getStock());
+            }
+
+            if (inventario.getStockMinimo() != null) {
+                existente.setStockMinimo(inventario.getStockMinimo());
+            }
+
+            // ⚠️ NO tocar sucursalId ni medicamentoId aquí
             return repository.save(existente);
         });
     }

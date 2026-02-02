@@ -13,7 +13,7 @@ export default function AppShell({ children }) {
           <Header />
           <div className="mt-6">{children}</div>
           <footer className="mt-10 text-xs text-slate-400">
-            Actualmente: backend arriba con docker compose y frontend único como cliente.
+            Pharmacy System V2.1 | &copy; lbdigital | Todos los derechos reservados
           </footer>
         </div>
       </main>
