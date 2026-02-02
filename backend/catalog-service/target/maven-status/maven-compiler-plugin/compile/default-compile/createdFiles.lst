@@ -1,0 +1,7 @@
+ec\edu\espe\medicamentos\repositories\MedicamentoRepository.class
+ec\edu\espe\medicamentos\services\MedicamentoService.class
+ec\edu\espe\medicamentos\exceptions\ValidationExceptionHandler.class
+ec\edu\espe\medicamentos\MedicamentosApplication.class
+ec\edu\espe\medicamentos\controllers\MedicamentoController.class
+ec\edu\espe\medicamentos\services\MedicamentoServiceImpl.class
+ec\edu\espe\medicamentos\modelentities\Medicamento.class

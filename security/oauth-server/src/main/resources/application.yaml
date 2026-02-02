@@ -1,0 +1,41 @@
+server:
+  port: ${PORT:${SERVER_PORT:9000}}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: oauth-server
+
+  # ⚠️ Ya NO usaremos spring.security.user para autenticar usuarios reales.
+  # Si quieres dejarlo como “backdoor” de emergencia, lo activamos por profile después.
+  # security:
+  #   user:
+  #     name: ${OAUTH_ADMIN_USER:admin}
+  #     password: ${OAUTH_ADMIN_PASS:admin123}
+
+# =========================
+# Integración con User-Service
+# =========================
+app:
+  user-service:
+    base-url: ${USER_SERVICE_BASE_URL:http://user-service:8095}
+    internal-user: ${USER_SERVICE_INTERNAL_USER:internal}
+    internal-pass: ${USER_SERVICE_INTERNAL_PASS:internal123}
+
+# =========================
+# ACTUATOR (observabilidad)
+# =========================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+logging:
+  level:
+    org.springframework.security: INFO

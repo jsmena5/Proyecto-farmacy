@@ -1,0 +1,229 @@
+services:
+  # ==========================================
+  # ✅ MySQL (BD - catalog/inventario/clientes/ventas)
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-microservices
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${MYSQL_USER:-appuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-abcd}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-catalog_db}  # no estorba
+    ports:
+      - "${MYSQL_PORT:-3309}:3306"   # opcional
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/mysql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ==========================================
+  # ✅ POSTGRESQL (Security DB - usuarios/roles)
+  # ==========================================
+  postgres-security:
+    image: postgres:16
+    container_name: postgres-security
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-security_db}
+      POSTGRES_USER: ${POSTGRES_USER:-security_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-security_pass}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"   # opcional
+    volumes:
+      - postgres_security_data:/var/lib/postgresql/data
+      - ./db/postgres:/docker-entrypoint-initdb.d:ro
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-security_user} -d ${POSTGRES_DB:-security_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # =================================
+  # ✅ USER-SERVICE (Usuarios/Roles)
+  # =================================
+  user-service:
+    build: ./security/user-service
+    container_name: user-service
+    restart: always
+    environment:
+      OAUTH_JWKS_URI: http://oauth-server:9000/oauth2/jwks
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+      DB_URL: ${SECURITY_DB_URL:-jdbc:postgresql://postgres-security:5432/security_db}
+      DB_USERNAME: ${POSTGRES_USER:-security_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-security_pass}
+      INTERNAL_USER: ${INTERNAL_USER:-internal}
+      INTERNAL_PASS: ${INTERNAL_PASS:-internal123}
+    depends_on:
+      postgres-security:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8095/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ==========================================
+  # ✅ OAUTH-SERVER (Authorization Server)
+  # ==========================================
+  oauth-server:
+    build: ./security/oauth-server
+    container_name: oauth-server
+    restart: always
+    environment:
+      SERVER_PORT: ${OAUTH_PORT:-9000}
+
+      # OAuth -> User-service (dentro de Docker)
+      USER_SERVICE_BASE_URL: ${USER_SERVICE_BASE_URL:-http://user-service:8095}
+      USER_SERVICE_INTERNAL_USER: ${USER_SERVICE_INTERNAL_USER:-internal}
+      USER_SERVICE_INTERNAL_PASS: ${USER_SERVICE_INTERNAL_PASS:-internal123}
+
+      # ✅ Cloud/VM friendly (defaults para local)
+      OAUTH_ISSUER: ${OAUTH_ISSUER:-http://oauth-server:9000}
+      OAUTH_REDIRECT_URIS: ${OAUTH_REDIRECT_URIS:-http://localhost:5173/login/callback}
+      OAUTH_POST_LOGOUT_URIS: ${OAUTH_POST_LOGOUT_URIS:-http://localhost:5173/login,http://localhost:5173/}
+    ports:
+      - "${OAUTH_PORT:-9000}:9000"
+    depends_on:
+      user-service:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ==========================================
+  # ✅ CATALOG-SERVICE
+  # ==========================================
+  catalog-service:
+    build: ./backend/catalog-service
+    container_name: catalog-service
+    restart: always
+    environment:
+      DB_URL: ${CATALOG_DB_URL:-jdbc:mysql://mysql:3306/catalog_db}
+      DB_USERNAME: ${MYSQL_USER:-appuser}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-abcd}
+      OAUTH_JWKS_URI: ${OAUTH_JWKS_URI:-http://oauth-server:9000/oauth2/jwks}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ INVENTORY-SERVICE
+  # ==========================================
+  inventory-service:
+    build: ./backend/inventory-service
+    container_name: inventory-service
+    restart: always
+    environment:
+      DB_URL: ${INVENTORY_DB_URL:-jdbc:mysql://mysql:3306/inventory_db}
+      DB_USERNAME: ${MYSQL_USER:-appuser}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-abcd}
+      CATALOG_BASE_URL: ${CATALOG_BASE_URL:-http://catalog-service:8091}
+      OAUTH_JWKS_URI: ${OAUTH_JWKS_URI:-http://oauth-server:9000/oauth2/jwks}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ CUSTOMER-SERVICE
+  # ==========================================
+  customer-service:
+    build: ./backend/customer-service
+    container_name: customer-service
+    restart: always
+    environment:
+      DB_URL: ${CUSTOMER_DB_URL:-jdbc:mysql://mysql:3306/customer_db}
+      DB_USERNAME: ${MYSQL_USER:-appuser}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-abcd}
+      OAUTH_JWKS_URI: ${OAUTH_JWKS_URI:-http://oauth-server:9000/oauth2/jwks}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ SALES-SERVICE
+  # ==========================================
+  sales-service:
+    build: ./backend/sales-service
+    container_name: sales-service
+    restart: always
+    environment:
+      DB_URL: ${SALES_DB_URL:-jdbc:mysql://mysql:3306/sales_db}
+      DB_USERNAME: ${MYSQL_USER:-appuser}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-abcd}
+      CATALOG_BASE_URL: ${CATALOG_BASE_URL:-http://catalog-service:8091}
+      INVENTORY_BASE_URL: ${INVENTORY_BASE_URL:-http://inventory-service:8092}
+      CUSTOMER_BASE_URL: ${CUSTOMER_BASE_URL:-http://customer-service:8093}
+      OAUTH_JWKS_URI: ${OAUTH_JWKS_URI:-http://oauth-server:9000/oauth2/jwks}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ GATEWAY
+  # ==========================================
+  gateway:
+    build: ./gateway
+    container_name: api-gateway
+    restart: always
+    environment:
+      OAUTH_JWKS_URI: ${OAUTH_JWKS_URI:-http://oauth-server:9000/oauth2/jwks}
+      USER_SERVICE_URL: http://user-service:8095
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      - oauth-server
+      - user-service
+      - catalog-service
+      - inventory-service
+      - customer-service
+      - sales-service
+    networks:
+      - microservices-net
+
+  # ==========================================
+  # ✅ FRONTEND
+  # ==========================================
+  frontend:
+    build: ./frontend
+    container_name: pharmacy-frontend
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - gateway
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: backend_mysql_data
+  postgres_security_data:
+    name: postgres_security_data

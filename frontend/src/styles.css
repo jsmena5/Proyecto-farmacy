@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  color-scheme: light;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden; /* ✅ el scroll lo maneja el main del AppShell */
+}
+
+/* Sidebar gradient (reutiliza el login) */
+.sidebar-gradient {
+  background: linear-gradient(135deg, #0ea5e9, #1e3a8a);
+}
